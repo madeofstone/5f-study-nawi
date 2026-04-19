@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔬 NaWi Lab – Science Study App</title>
+  <meta name="description" content="Interactive bilingual study app for 5th grade Natural Science (NaWi) — States of Matter, Density, Water Cycle and more." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Nunito', 'ui-sans-serif', 'system-ui'] },
+          colors: {
+            sci: {
+              50:  '#ecfeff',
+              100: '#cffafe',
+              200: '#a5f3fc',
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+              800: '#155e75',
+              900: '#164e63',
+            }
+          },
+          keyframes: {
+            'fade-in-up':   { '0%': { opacity: 0, transform: 'translateY(24px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+            'bounce-in':    { '0%': { transform: 'scale(0.3)', opacity: 0 }, '50%': { transform: 'scale(1.05)' }, '70%': { transform: 'scale(0.9)' }, '100%': { transform: 'scale(1)', opacity: 1 } },
+            'shake':        { '0%,100%': { transform: 'translateX(0)' }, '10%,30%,50%,70%,90%': { transform: 'translateX(-4px)' }, '20%,40%,60%,80%': { transform: 'translateX(4px)' } },
+            'pulse-glow':   { '0%,100%': { boxShadow: '0 0 0 0 rgba(16,185,129,.4)' }, '50%': { boxShadow: '0 0 0 12px rgba(16,185,129,0)' } },
+            'float':        { '0%': { transform: 'translateY(110vh) scale(0)', opacity: 0 }, '10%': { opacity: 0.18 }, '90%': { opacity: 0.18 }, '100%': { transform: 'translateY(-10vh) scale(1)', opacity: 0 } },
+          },
+          animation: {
+            'fade-in-up': 'fade-in-up .5s ease-out both',
+            'bounce-in':  'bounce-in .6s ease-out both',
+            'shake':      'shake .5s ease-in-out',
+            'pulse-glow': 'pulse-glow 1.5s ease-in-out 2',
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* ---- animated background bubbles ---- */
+    .bubble {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.25), rgba(6,182,212,0.08));
+      border: 1px solid rgba(255,255,255,0.15);
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+      10%  { opacity: 0.18; }
+      90%  { opacity: 0.18; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+    /* glassmorphism card */
+    .glass {
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+    .glass-dark {
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* disable text selection on quiz buttons (less frustrating for kids) */
+    .no-select { user-select: none; -webkit-user-select: none; }
+
+    /* smooth page transitions */
+    .page-enter { animation: fade-in-up .45s ease-out both; }
+
+    /* order item enter */
+    .order-badge { transition: all .2s ease; }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans text-slate-800 overflow-x-hidden"
+      style="background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fce7f3 100%);">
+
+  <!-- Background bubbles -->
+  <div aria-hidden="true">
+    <div class="bubble" style="width:60px;height:60px;left:5%;animation-duration:18s;animation-delay:0s;"></div>
+    <div class="bubble" style="width:35px;height:35px;left:15%;animation-duration:22s;animation-delay:3s;"></div>
+    <div class="bubble" style="width:80px;height:80px;left:30%;animation-duration:25s;animation-delay:1s;"></div>
+    <div class="bubble" style="width:45px;height:45px;left:50%;animation-duration:20s;animation-delay:5s;"></div>
+    <div class="bubble" style="width:55px;height:55px;left:65%;animation-duration:28s;animation-delay:2s;"></div>
+    <div class="bubble" style="width:30px;height:30px;left:80%;animation-duration:16s;animation-delay:4s;"></div>
+    <div class="bubble" style="width:70px;height:70px;left:90%;animation-duration:24s;animation-delay:6s;"></div>
+    <div class="bubble" style="width:40px;height:40px;left:42%;animation-duration:19s;animation-delay:8s;"></div>
+  </div>
+
+  <div id="root"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- REACT APPLICATION                                          -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <script type="text/babel">
+    const { useState, useEffect, useCallback, useRef } = React;
+
+    /* ═══════════════════════════════════════════════════════════
+       📝  QUIZ DATA  –  Edit questions & study tips here!
+       Each module has: id, emoji, title, description, color,
+       studyTips (array of bilingual strings), and questions.
+       Question types: "mc", "fill", "order"
+       ═══════════════════════════════════════════════════════════ */
+
+    const MODULES = [
+      // ─────────────── 1. STATES OF MATTER ───────────────
+      {
+        id: "states",
+        emoji: "🧊",
+        color: "from-cyan-400 to-blue-500",
+        colorLight: "bg-cyan-50 border-cyan-200",
+        title:       { en: "States of Matter",    de: "Aggregatzustände" },
+        description: { en: "Solid, liquid & gas",  de: "Fest, flüssig & gasförmig" },
+        studyTips: {
+          en: [
+            "🧊 **Solid (fest):** Particles are tightly packed and only vibrate. Fixed shape and fixed volume.",
+            "💧 **Liquid (flüssig):** Particles can slide past each other. Takes the shape of its container but has a fixed volume.",
+            "💨 **Gas (gasförmig):** Particles move freely in all directions. No fixed shape, no fixed volume — fills any space!",
+            "🌊 Water is amazing because we can see all three states in nature: ice, liquid water, and water vapor (steam)."
+          ],
+          de: [
+            "🧊 **Fest:** Die Teilchen sind eng zusammengepackt und schwingen nur. Feste Form und festes Volumen.",
+            "💧 **Flüssig:** Die Teilchen können aneinander vorbeigleiten. Nimmt die Form des Behälters an, hat aber ein festes Volumen.",
+            "💨 **Gasförmig:** Die Teilchen bewegen sich frei in alle Richtungen. Keine feste Form, kein festes Volumen — füllt jeden Raum!",
+            "🌊 Wasser ist besonders, weil wir alle drei Zustände in der Natur sehen können: Eis, flüssiges Wasser und Wasserdampf."
+          ]
+        },
+        questions: [
+          {
+            type: "mc",
+            question: { en: "What are the three states of matter?", de: "Welche drei Aggregatzustände gibt es?" },
+            options: [
+              { en: "Solid, liquid, gas",      de: "Fest, flüssig, gasförmig" },
+              { en: "Solid, liquid, plasma",    de: "Fest, flüssig, Plasma" },
+              { en: "Hard, soft, invisible",    de: "Hart, weich, unsichtbar" },
+              { en: "Hot, warm, cold",          de: "Heiß, warm, kalt" }
+            ],
+            correct: 0,
+            explanation: { en: "The three states are solid, liquid, and gas!", de: "Die drei Aggregatzustände sind fest, flüssig und gasförmig!" }
+          },
+          {
+            type: "mc",
+            question: { en: "In which state of matter do particles vibrate in fixed positions?", de: "In welchem Aggregatzustand schwingen die Teilchen an festen Plätzen?" },
+            options: [
+              { en: "Liquid", de: "Flüssig" },
+              { en: "Gas",    de: "Gasförmig" },
+              { en: "Solid",  de: "Fest" },
+              { en: "All of them", de: "In allen" }
+            ],
+            correct: 2,
+            explanation: { en: "In solids, particles are locked in place and can only vibrate.", de: "Im festen Zustand sind die Teilchen an festen Plätzen und können nur schwingen." }
+          },
+          {
+            type: "fill",
+            question: { en: "Water vapor is water in the ___ state of matter.", de: "Wasserdampf ist Wasser im ___ Zustand." },
+            acceptedAnswers: { en: ["gaseous", "gas"], de: ["gasförmigen", "gasförmig"] },
+            hint: { en: "Think about steam! ☁️", de: "Denk an Dampf! ☁️" },
+            explanation: { en: "Water vapor (steam) is the gaseous state of water.", de: "Wasserdampf ist Wasser im gasförmigen Zustand." }
+          },
+          {
+            type: "mc",
+            question: { en: "Which property is true for liquids?", de: "Welche Eigenschaft trifft auf Flüssigkeiten zu?" },
+            options: [
+              { en: "They have a fixed shape",              de: "Sie haben eine feste Form" },
+              { en: "They take the shape of their container", de: "Sie nehmen die Form des Behälters an" },
+              { en: "Their particles don't move",           de: "Ihre Teilchen bewegen sich nicht" },
+              { en: "They can be compressed easily",        de: "Sie lassen sich leicht zusammendrücken" }
+            ],
+            correct: 1,
+            explanation: { en: "Liquids flow and take the shape of whatever container they're in.", de: "Flüssigkeiten fließen und nehmen die Form des Behälters an." }
+          },
+          {
+            type: "order",
+            question: { en: "Order the states of matter from TIGHTEST to LOOSEST particle arrangement:", de: "Ordne die Aggregatzustände von der ENGSTEN zur LOCKERSTEN Teilchenanordnung:" },
+            items: [
+              { en: "🧊 Solid",  de: "🧊 Fest" },
+              { en: "💧 Liquid", de: "💧 Flüssig" },
+              { en: "💨 Gas",    de: "💨 Gasförmig" }
+            ],
+            correctOrder: [0, 1, 2],
+            explanation: { en: "Solid → Liquid → Gas: particles get more and more space!", de: "Fest → Flüssig → Gasförmig: die Teilchen bekommen immer mehr Platz!" }
+          }
+        ]
+      },
+
+      // ─────────────── 2. PHASE CHANGES ───────────────
+      {
+        id: "phase-changes",
+        emoji: "🔄",
+        color: "from-violet-400 to-purple-500",
+        colorLight: "bg-violet-50 border-violet-200",
+        title:       { en: "Phase Changes",     de: "Zustandsänderungen" },
+        description: { en: "Melting, freezing & more", de: "Schmelzen, Gefrieren & mehr" },
+        studyTips: {
+          en: [
+            "🧊→💧 **Melting (Schmelzen):** Solid becomes liquid. Water melts at 0 °C.",
+            "💧→🧊 **Freezing (Gefrieren):** Liquid becomes solid. Water freezes at 0 °C.",
+            "💧→💨 **Evaporating (Verdampfen):** Liquid becomes gas. Water boils at 100 °C.",
+            "💨→💧 **Condensation (Kondensieren):** Gas becomes liquid — like fog on a mirror!",
+            "⚡ During a phase change the temperature stays the same until the change is complete!"
+          ],
+          de: [
+            "🧊→💧 **Schmelzen:** Fest wird flüssig. Wasser schmilzt bei 0 °C.",
+            "💧→🧊 **Gefrieren / Erstarren:** Flüssig wird fest. Wasser gefriert bei 0 °C.",
+            "💧→💨 **Verdampfen:** Flüssig wird gasförmig. Wasser siedet bei 100 °C.",
+            "💨→💧 **Kondensieren:** Gasförmig wird flüssig — wie der Beschlag am Spiegel!",
+            "⚡ Während einer Zustandsänderung bleibt die Temperatur gleich, bis der Übergang abgeschlossen ist!"
+          ]
+        },
+        questions: [
+          {
+            type: "mc",
+            question: { en: "What is it called when ice turns into liquid water?", de: "Wie heißt der Übergang, wenn Eis zu flüssigem Wasser wird?" },
+            options: [
+              { en: "Freezing",     de: "Gefrieren" },
+              { en: "Melting",      de: "Schmelzen" },
+              { en: "Evaporating",  de: "Verdampfen" },
+              { en: "Condensing",   de: "Kondensieren" }
+            ],
+            correct: 1,
+            explanation: { en: "Ice turning into water is called melting — it happens at 0 °C.", de: "Wenn Eis zu Wasser wird, nennt man das Schmelzen — es passiert bei 0 °C." }
+          },
+          {
+            type: "mc",
+            question: { en: "At what temperature does water boil?", de: "Bei welcher Temperatur siedet Wasser?" },
+            options: [
+              { en: "0 °C",   de: "0 °C" },
+              { en: "50 °C",  de: "50 °C" },
+              { en: "100 °C", de: "100 °C" },
+              { en: "200 °C", de: "200 °C" }
+            ],
+            correct: 2,
+            explanation: { en: "Water boils and turns to steam at 100 °C.", de: "Wasser siedet und wird zu Dampf bei 100 °C." }
+          },
+          {
+            type: "fill",
+            question: { en: "When water vapor touches a cold window and forms droplets, this is called ___.", de: "Wenn Wasserdampf ein kaltes Fenster berührt und Tropfen bildet, nennt man das ___." },
+            acceptedAnswers: { en: ["condensation", "condensing"], de: ["kondensation", "kondensieren"] },
+            hint: { en: "The opposite of evaporating! 🪟", de: "Das Gegenteil von Verdampfen! 🪟" },
+            explanation: { en: "Condensation is when gas cools down and turns back into liquid.", de: "Kondensation ist, wenn Gas abkühlt und wieder flüssig wird." }
+          },
+          {
+            type: "mc",
+            question: { en: "At what temperature does water freeze?", de: "Bei welcher Temperatur gefriert Wasser?" },
+            options: [
+              { en: "100 °C", de: "100 °C" },
+              { en: "4 °C",   de: "4 °C" },
+              { en: "0 °C",   de: "0 °C" },
+              { en: "-10 °C", de: "-10 °C" }
+            ],
+            correct: 2,
+            explanation: { en: "Water freezes at 0 °C — the same temperature at which ice melts!", de: "Wasser gefriert bei 0 °C — dieselbe Temperatur, bei der Eis schmilzt!" }
+          },
+          {
+            type: "order",
+            question: { en: "Put these phase changes in order from COLD to HOT:", de: "Ordne diese Zustandsänderungen von KALT nach HEIß:" },
+            items: [
+              { en: "🥶 Freezing (0 °C)",     de: "🥶 Gefrieren (0 °C)" },
+              { en: "🫠 Melting (0 °C)",       de: "🫠 Schmelzen (0 °C)" },
+              { en: "🔥 Evaporating (100 °C)", de: "🔥 Verdampfen (100 °C)" }
+            ],
+            correctOrder: [0, 1, 2],
+            explanation: { en: "Freezing and melting happen at 0 °C, evaporating at 100 °C!", de: "Gefrieren und Schmelzen bei 0 °C, Verdampfen bei 100 °C!" }
+          }
+        ]
+      },
+
+      // ─────────────── 3. DENSITY ───────────────
+      {
+        id: "density",
+        emoji: "⚖️",
+        color: "from-amber-400 to-orange-500",
+        colorLight: "bg-amber-50 border-amber-200",
+        title:       { en: "Density",             de: "Dichte" },
+        description: { en: "Mass, volume & layers", de: "Masse, Volumen & Schichten" },
+        studyTips: {
+          en: [
+            "⚖️ **Density = Mass ÷ Volume** (Dichte = Masse ÷ Volumen). It tells us how heavy something is for its size.",
+            "🍯 Heavier (denser) liquids sink to the bottom; lighter (less dense) ones float on top.",
+            "🥼 **Layering experiment:** Honey sinks → Water in the middle → Oil floats on top.",
+            "🪵 An object floats if its density is **less** than the liquid it's in. That's why wood floats on water!"
+          ],
+          de: [
+            "⚖️ **Dichte = Masse ÷ Volumen.** Die Dichte sagt uns, wie schwer etwas für seine Größe ist.",
+            "🍯 Schwerere (dichtere) Flüssigkeiten sinken nach unten; leichtere (weniger dichte) schwimmen oben.",
+            "🥼 **Schichtversuch:** Honig sinkt → Wasser in der Mitte → Öl schwimmt oben.",
+            "🪵 Ein Gegenstand schwimmt, wenn seine Dichte **kleiner** ist als die der Flüssigkeit. Deshalb schwimmt Holz auf Wasser!"
+          ]
+        },
+        questions: [
+          {
+            type: "mc",
+            question: { en: "What is the correct formula for density?", de: "Wie lautet die Formel für die Dichte?" },
+            options: [
+              { en: "Density = Mass × Volume",   de: "Dichte = Masse × Volumen" },
+              { en: "Density = Volume ÷ Mass",    de: "Dichte = Volumen ÷ Masse" },
+              { en: "Density = Mass ÷ Volume",    de: "Dichte = Masse ÷ Volumen" },
+              { en: "Density = Mass + Volume",     de: "Dichte = Masse + Volumen" }
+            ],
+            correct: 2,
+            explanation: { en: "Density = Mass ÷ Volume. It tells you how much stuff is packed into a space.", de: "Dichte = Masse ÷ Volumen. Sie sagt dir, wie viel Masse in einem bestimmten Raum steckt." }
+          },
+          {
+            type: "mc",
+            question: { en: "You pour honey, water, and oil into a glass. Which liquid ends up at the bottom?", de: "Du gießt Honig, Wasser und Öl in ein Glas. Welche Flüssigkeit ist ganz unten?" },
+            options: [
+              { en: "Oil",    de: "Öl" },
+              { en: "Water",  de: "Wasser" },
+              { en: "Honey",  de: "Honig" },
+              { en: "They all mix together", de: "Sie vermischen sich alle" }
+            ],
+            correct: 2,
+            explanation: { en: "Honey is the densest, so it sinks to the bottom!", de: "Honig hat die größte Dichte und sinkt deshalb nach unten!" }
+          },
+          {
+            type: "fill",
+            question: { en: "An object sinks in water when its density is ___ than water's density.", de: "Ein Gegenstand sinkt im Wasser, wenn seine Dichte ___ als die von Wasser ist." },
+            acceptedAnswers: { en: ["greater", "higher", "more", "bigger"], de: ["größer", "grösser", "höher"] },
+            hint: { en: "Think: heavy things sink! ⬇️", de: "Denk daran: schwere Dinge sinken! ⬇️" },
+            explanation: { en: "Objects with greater density than water will sink.", de: "Gegenstände mit größerer Dichte als Wasser sinken." }
+          },
+          {
+            type: "order",
+            question: { en: "Order these liquids from BOTTOM to TOP as they would layer in a glass:", de: "Ordne diese Flüssigkeiten von UNTEN nach OBEN, wie sie sich im Glas schichten:" },
+            items: [
+              { en: "🍯 Honey",  de: "🍯 Honig" },
+              { en: "💧 Water",  de: "💧 Wasser" },
+              { en: "🫒 Oil",    de: "🫒 Öl" }
+            ],
+            correctOrder: [0, 1, 2],
+            explanation: { en: "Honey (densest) → Water → Oil (least dense, floats on top).", de: "Honig (am dichtesten) → Wasser → Öl (am wenigsten dicht, schwimmt oben)." }
+          },
+          {
+            type: "mc",
+            question: { en: "A piece of wood floats on water. What does this tell us?", de: "Ein Stück Holz schwimmt auf dem Wasser. Was sagt uns das?" },
+            options: [
+              { en: "Wood is denser than water",               de: "Holz ist dichter als Wasser" },
+              { en: "Wood is less dense than water",           de: "Holz ist weniger dicht als Wasser" },
+              { en: "Wood and water have the same density",    de: "Holz und Wasser haben die gleiche Dichte" },
+              { en: "Wood has no density",                     de: "Holz hat keine Dichte" }
+            ],
+            correct: 1,
+            explanation: { en: "Wood floats because its density is less than water's!", de: "Holz schwimmt, weil seine Dichte kleiner als die von Wasser ist!" }
+          }
+        ]
+      },
+
+      // ─────────────── 4. WATER ANOMALY ───────────────
+      {
+        id: "water-anomaly",
+        emoji: "❄️",
+        color: "from-sky-400 to-indigo-500",
+        colorLight: "bg-sky-50 border-sky-200",
+        title:       { en: "The Water Anomaly",   de: "Dichteanomalie des Wassers" },
+        description: { en: "Why ice floats",       de: "Warum Eis schwimmt" },
+        studyTips: {
+          en: [
+            "🌡️ Water is densest at exactly **4 °C**, not at 0 °C — this is unusual and called the **water anomaly**.",
+            "📈 Below 4 °C water **expands** (volume gets bigger) instead of shrinking like most substances.",
+            "❄️ Because ice is **less dense** than liquid water, it floats on top.",
+            "🐟 Lakes freeze from the **top** down. The water at the bottom stays at 4 °C, so fish can survive the winter!"
+          ],
+          de: [
+            "🌡️ Wasser hat seine größte Dichte bei genau **4 °C**, nicht bei 0 °C — das ist ungewöhnlich und heißt **Dichteanomalie**.",
+            "📈 Unter 4 °C **dehnt sich** Wasser aus (das Volumen wird größer), statt sich wie die meisten Stoffe zusammenzuziehen.",
+            "❄️ Weil Eis **weniger dicht** ist als flüssiges Wasser, schwimmt es oben.",
+            "🐟 Seen frieren von **oben** nach unten zu. Das Wasser am Boden bleibt bei 4 °C — so überleben Fische den Winter!"
+          ]
+        },
+        questions: [
+          {
+            type: "mc",
+            question: { en: "At what temperature does water have its maximum (highest) density?", de: "Bei welcher Temperatur hat Wasser seine größte Dichte?" },
+            options: [
+              { en: "0 °C",   de: "0 °C" },
+              { en: "4 °C",   de: "4 °C" },
+              { en: "100 °C", de: "100 °C" },
+              { en: "20 °C",  de: "20 °C" }
+            ],
+            correct: 1,
+            explanation: { en: "Water reaches its maximum density at exactly 4 °C.", de: "Wasser erreicht seine größte Dichte bei genau 4 °C." }
+          },
+          {
+            type: "mc",
+            question: { en: "Why does ice float on water?", de: "Warum schwimmt Eis auf dem Wasser?" },
+            options: [
+              { en: "Ice is denser than water",            de: "Eis ist dichter als Wasser" },
+              { en: "Ice is less dense than liquid water",  de: "Eis ist weniger dicht als flüssiges Wasser" },
+              { en: "Ice is warmer than water",             de: "Eis ist wärmer als Wasser" },
+              { en: "Ice has no mass",                      de: "Eis hat keine Masse" }
+            ],
+            correct: 1,
+            explanation: { en: "Ice expands when it freezes, making it lighter (less dense) than liquid water!", de: "Eis dehnt sich beim Gefrieren aus und wird dadurch leichter (weniger dicht) als flüssiges Wasser!" }
+          },
+          {
+            type: "fill",
+            question: { en: "The water anomaly explains why lakes freeze from the ___ down.", de: "Die Dichteanomalie erklärt, warum Seen von ___ nach unten zufrieren." },
+            acceptedAnswers: { en: ["top", "surface"], de: ["oben", "der oberfläche", "der oberflaeche"] },
+            hint: { en: "Where do you see ice on a lake? ❄️", de: "Wo siehst du Eis auf einem See? ❄️" },
+            explanation: { en: "Ice forms at the top because it's less dense than the water below.", de: "Eis bildet sich oben, weil es weniger dicht ist als das Wasser darunter." }
+          },
+          {
+            type: "mc",
+            question: { en: "What happens to the volume of water when it freezes into ice?", de: "Was passiert mit dem Volumen von Wasser, wenn es zu Eis gefriert?" },
+            options: [
+              { en: "It increases (gets bigger)", de: "Es wird größer (nimmt zu)" },
+              { en: "It decreases (gets smaller)", de: "Es wird kleiner (nimmt ab)" },
+              { en: "It stays the same",           de: "Es bleibt gleich" },
+              { en: "It disappears",               de: "Es verschwindet" }
+            ],
+            correct: 0,
+            explanation: { en: "Water expands by about 9% when it freezes — that's why full bottles can crack in the freezer!", de: "Wasser dehnt sich beim Gefrieren um etwa 9 % aus — deshalb können volle Flaschen im Gefrierfach platzen!" }
+          },
+          {
+            type: "mc",
+            question: { en: "Why can fish survive in a frozen lake?", de: "Warum können Fische in einem zugefrorenen See überleben?" },
+            options: [
+              { en: "Fish can breathe ice",                           de: "Fische können Eis atmen" },
+              { en: "The water at the bottom stays at about 4 °C",    de: "Das Wasser am Boden bleibt bei etwa 4 °C" },
+              { en: "The ice keeps them warm",                        de: "Das Eis hält sie warm" },
+              { en: "Fish don't need water in winter",                de: "Fische brauchen im Winter kein Wasser" }
+            ],
+            correct: 1,
+            explanation: { en: "Thanks to the water anomaly, the bottom of the lake stays at 4 °C — warm enough for fish! 🐟", de: "Dank der Dichteanomalie bleibt der Seegrund bei 4 °C — warm genug für Fische! 🐟" }
+          }
+        ]
+      },
+
+      // ─────────────── 5. SURFACE TENSION ───────────────
+      {
+        id: "surface-tension",
+        emoji: "💧",
+        color: "from-teal-400 to-emerald-500",
+        colorLight: "bg-teal-50 border-teal-200",
+        title:       { en: "Surface Tension",       de: "Oberflächenspannung" },
+        description: { en: "Water's invisible skin",  de: "Die unsichtbare Haut des Wassers" },
+        studyTips: {
+          en: [
+            "🔬 Water molecules at the surface are pulled **inward** by their neighbors, creating an invisible \"skin\".",
+            "📎 This skin is strong enough to hold up light objects like a **paper clip** or a **coin** laid gently on the surface.",
+            "🦟 A **water strider** (Wasserläufer) can walk on water thanks to surface tension!",
+            "🧴 **Soap** (Spülmittel) breaks the surface tension — that's why a floating paper clip sinks when you add soap."
+          ],
+          de: [
+            "🔬 Wasserteilchen an der Oberfläche werden von ihren Nachbarn **nach innen** gezogen — das erzeugt eine unsichtbare „Haut\".",
+            "📎 Diese Haut ist stark genug, um leichte Gegenstände wie eine **Büroklammer** oder eine **Münze** zu tragen.",
+            "🦟 Ein **Wasserläufer** kann dank der Oberflächenspannung auf dem Wasser laufen!",
+            "🧴 **Spülmittel** zerstört die Oberflächenspannung — deshalb sinkt eine schwimmende Büroklammer, wenn man Spülmittel dazugibt."
+          ]
+        },
+        questions: [
+          {
+            type: "mc",
+            question: { en: "What causes surface tension in water?", de: "Was verursacht die Oberflächenspannung des Wassers?" },
+            options: [
+              { en: "Air pushes down on the water",                  de: "Die Luft drückt auf das Wasser" },
+              { en: "Water molecules at the surface pull each other inward", de: "Wasserteilchen an der Oberfläche ziehen sich gegenseitig nach innen" },
+              { en: "Water is very heavy",                           de: "Wasser ist sehr schwer" },
+              { en: "Wind creates a skin on the water",              de: "Wind erzeugt eine Haut auf dem Wasser" }
+            ],
+            correct: 1,
+            explanation: { en: "Surface molecules pull each other inward, creating a thin elastic \"skin\" on the water.", de: "Oberflächenteilchen ziehen sich gegenseitig nach innen und bilden eine dünne elastische „Haut\" auf dem Wasser." }
+          },
+          {
+            type: "mc",
+            question: { en: "Which of these can float on water because of surface tension?", de: "Welcher dieser Gegenstände kann dank der Oberflächenspannung auf Wasser schwimmen?" },
+            options: [
+              { en: "A rock 🪨",        de: "Ein Stein 🪨" },
+              { en: "A paper clip 📎",  de: "Eine Büroklammer 📎" },
+              { en: "A bowling ball 🎳", de: "Eine Bowlingkugel 🎳" },
+              { en: "A brick 🧱",       de: "Ein Ziegelstein 🧱" }
+            ],
+            correct: 1,
+            explanation: { en: "A paper clip is light enough to rest on water's surface tension!", de: "Eine Büroklammer ist leicht genug, um auf der Oberflächenspannung des Wassers zu liegen!" }
+          },
+          {
+            type: "fill",
+            question: { en: "A ___ can walk on water because of surface tension.", de: "Ein ___ kann dank der Oberflächenspannung auf dem Wasser laufen." },
+            acceptedAnswers: { en: ["water strider", "waterstrider", "pond skater"], de: ["wasserläufer", "wasserlaufer", "wasserlaeufer"] },
+            hint: { en: "It's a long-legged insect! 🦟", de: "Es ist ein Insekt mit langen Beinen! 🦟" },
+            explanation: { en: "The water strider (Wasserläufer) uses surface tension to walk on water!", de: "Der Wasserläufer nutzt die Oberflächenspannung, um auf dem Wasser zu laufen!" }
+          },
+          {
+            type: "mc",
+            question: { en: "What happens when you add dish soap to water?", de: "Was passiert, wenn du Spülmittel ins Wasser gibst?" },
+            options: [
+              { en: "Surface tension increases",    de: "Die Oberflächenspannung nimmt zu" },
+              { en: "Nothing changes",              de: "Nichts verändert sich" },
+              { en: "Surface tension decreases",    de: "Die Oberflächenspannung nimmt ab" },
+              { en: "The water freezes",            de: "Das Wasser gefriert" }
+            ],
+            correct: 2,
+            explanation: { en: "Soap breaks the bonds between water molecules, reducing surface tension!", de: "Spülmittel zerstört die Bindungen zwischen den Wasserteilchen und verringert die Oberflächenspannung!" }
+          },
+          {
+            type: "mc",
+            question: { en: "Why do small water drops form a round (spherical) shape?", de: "Warum bilden kleine Wassertropfen eine runde (kugelförmige) Form?" },
+            options: [
+              { en: "Gravity makes them round",                        de: "Die Schwerkraft macht sie rund" },
+              { en: "Surface tension pulls the water into a sphere",   de: "Die Oberflächenspannung zieht das Wasser zu einer Kugel" },
+              { en: "Wind shapes them",                                de: "Der Wind formt sie" },
+              { en: "Water is naturally round",                        de: "Wasser ist von Natur aus rund" }
+            ],
+            correct: 1,
+            explanation: { en: "Surface tension pulls the drop inward equally in all directions, creating a sphere!", de: "Die Oberflächenspannung zieht den Tropfen gleichmäßig nach innen und erzeugt so eine Kugel!" }
+          }
+        ]
+      },
+
+      // ─────────────── 6. WATER CYCLE ───────────────
+      {
+        id: "water-cycle",
+        emoji: "🌧️",
+        color: "from-blue-400 to-cyan-500",
+        colorLight: "bg-blue-50 border-blue-200",
+        title:       { en: "The Water Cycle",    de: "Der Wasserkreislauf" },
+        description: { en: "How rain is formed",  de: "Wie Regen entsteht" },
+        studyTips: {
+          en: [
+            "☀️ **Evaporation (Verdunstung):** The sun heats water in oceans, rivers, and lakes — it turns into invisible water vapor.",
+            "☁️ **Condensation (Kondensation):** Water vapor rises, cools down, and forms tiny droplets that make **clouds**.",
+            "🌧️ **Precipitation (Niederschlag):** When clouds hold too much water, it falls as **rain**, snow, or hail.",
+            "🌊 **Collection (Sammlung):** Water flows into rivers, lakes, and oceans — and the cycle starts again! ♻️"
+          ],
+          de: [
+            "☀️ **Verdunstung:** Die Sonne erwärmt Wasser in Meeren, Flüssen und Seen — es wird zu unsichtbarem Wasserdampf.",
+            "☁️ **Kondensation:** Wasserdampf steigt auf, kühlt ab und bildet winzige Tröpfchen, die **Wolken** bilden.",
+            "🌧️ **Niederschlag:** Wenn Wolken zu viel Wasser enthalten, fällt es als **Regen**, Schnee oder Hagel herunter.",
+            "🌊 **Sammlung:** Wasser fließt in Flüsse, Seen und Meere — und der Kreislauf beginnt von vorne! ♻️"
+          ]
+        },
+        questions: [
+          {
+            type: "mc",
+            question: { en: "What provides the energy that drives the water cycle?", de: "Was liefert die Energie, die den Wasserkreislauf antreibt?" },
+            options: [
+              { en: "The Moon 🌙",  de: "Der Mond 🌙" },
+              { en: "Wind 💨",      de: "Wind 💨" },
+              { en: "The Sun ☀️",   de: "Die Sonne ☀️" },
+              { en: "Rain 🌧️",     de: "Regen 🌧️" }
+            ],
+            correct: 2,
+            explanation: { en: "The Sun heats the water and makes it evaporate — it powers the entire cycle!", de: "Die Sonne erwärmt das Wasser und lässt es verdunsten — sie treibt den ganzen Kreislauf an!" }
+          },
+          {
+            type: "fill",
+            question: { en: "When water vapor rises and cools, it forms tiny droplets that make ___.", de: "Wenn Wasserdampf aufsteigt und abkühlt, bildet er winzige Tröpfchen, die ___ bilden." },
+            acceptedAnswers: { en: ["clouds", "a cloud"], de: ["wolken", "eine wolke"] },
+            hint: { en: "Look up at the sky! ☁️", de: "Schau in den Himmel! ☁️" },
+            explanation: { en: "Water vapor condenses into tiny droplets that form clouds.", de: "Wasserdampf kondensiert zu winzigen Tröpfchen, die Wolken bilden." }
+          },
+          {
+            type: "mc",
+            question: { en: "What is precipitation?", de: "Was ist Niederschlag?" },
+            options: [
+              { en: "Water evaporating from lakes",                    de: "Wasser, das aus Seen verdunstet" },
+              { en: "Water falling from clouds as rain, snow, or hail", de: "Wasser, das als Regen, Schnee oder Hagel aus Wolken fällt" },
+              { en: "Water flowing in rivers",                         de: "Wasser, das in Flüssen fließt" },
+              { en: "Water freezing into ice",                         de: "Wasser, das zu Eis gefriert" }
+            ],
+            correct: 1,
+            explanation: { en: "Precipitation is water falling from the sky — rain, snow, or hail!", de: "Niederschlag ist Wasser, das vom Himmel fällt — Regen, Schnee oder Hagel!" }
+          },
+          {
+            type: "order",
+            question: { en: "Order the steps of the water cycle:", de: "Ordne die Schritte des Wasserkreislaufs:" },
+            items: [
+              { en: "☀️ Evaporation",    de: "☀️ Verdunstung" },
+              { en: "☁️ Condensation",   de: "☁️ Kondensation" },
+              { en: "🌧️ Precipitation", de: "🌧️ Niederschlag" },
+              { en: "🌊 Collection",     de: "🌊 Sammlung" }
+            ],
+            correctOrder: [0, 1, 2, 3],
+            explanation: { en: "Evaporation → Condensation → Precipitation → Collection — then it starts over!", de: "Verdunstung → Kondensation → Niederschlag → Sammlung — dann beginnt es von vorne!" }
+          },
+          {
+            type: "mc",
+            question: { en: "Where does most of the Earth's water evaporate from?", de: "Von wo verdunstet das meiste Wasser der Erde?" },
+            options: [
+              { en: "Puddles",              de: "Pfützen" },
+              { en: "Rivers",               de: "Flüsse" },
+              { en: "Oceans and seas 🌊",   de: "Meere und Ozeane 🌊" },
+              { en: "Swimming pools",       de: "Schwimmbäder" }
+            ],
+            correct: 2,
+            explanation: { en: "Oceans cover about 71% of Earth's surface — most evaporation happens there!", de: "Ozeane bedecken etwa 71 % der Erdoberfläche — dort findet die meiste Verdunstung statt!" }
+          }
+        ]
+      },
+
+      // ─────────────── 7. COMPOSITION OF AIR ───────────────
+      {
+        id: "air",
+        emoji: "🌬️",
+        color: "from-rose-400 to-pink-500",
+        colorLight: "bg-rose-50 border-rose-200",
+        title:       { en: "Composition of Air",   de: "Bestandteile der Luft" },
+        description: { en: "What's in the air we breathe?", de: "Was ist in der Luft, die wir atmen?" },
+        studyTips: {
+          en: [
+            "💨 Air is a **mixture** of different gases — you can't see or smell most of them!",
+            "🔵 **Nitrogen (Stickstoff):** Makes up about **78 %** of air — the largest part!",
+            "🔴 **Oxygen (Sauerstoff):** Makes up about **21 %** — we need this to breathe.",
+            "🟢 **Other gases (~1 %):** Carbon dioxide (CO₂), noble gases, and water vapor. Plants need CO₂!"
+          ],
+          de: [
+            "💨 Luft ist ein **Gemisch** aus verschiedenen Gasen — die meisten kannst du weder sehen noch riechen!",
+            "🔵 **Stickstoff:** Macht etwa **78 %** der Luft aus — der größte Anteil!",
+            "🔴 **Sauerstoff:** Macht etwa **21 %** aus — den brauchen wir zum Atmen.",
+            "🟢 **Andere Gase (~1 %):** Kohlenstoffdioxid (CO₂), Edelgase und Wasserdampf. Pflanzen brauchen CO₂!"
+          ]
+        },
+        questions: [
+          {
+            type: "mc",
+            question: { en: "What is the most abundant gas in air?", de: "Welches Gas kommt in der Luft am häufigsten vor?" },
+            options: [
+              { en: "Oxygen",         de: "Sauerstoff" },
+              { en: "Carbon dioxide",  de: "Kohlenstoffdioxid" },
+              { en: "Nitrogen",       de: "Stickstoff" },
+              { en: "Hydrogen",       de: "Wasserstoff" }
+            ],
+            correct: 2,
+            explanation: { en: "Nitrogen makes up about 78 % of the air — the biggest share!", de: "Stickstoff macht etwa 78 % der Luft aus — der größte Anteil!" }
+          },
+          {
+            type: "mc",
+            question: { en: "Approximately what percentage of air is oxygen?", de: "Wie viel Prozent der Luft ist ungefähr Sauerstoff?" },
+            options: [
+              { en: "78 %",  de: "78 %" },
+              { en: "50 %",  de: "50 %" },
+              { en: "21 %",  de: "21 %" },
+              { en: "1 %",   de: "1 %" }
+            ],
+            correct: 2,
+            explanation: { en: "About 21 % of the air is oxygen — just over one fifth!", de: "Etwa 21 % der Luft ist Sauerstoff — etwas mehr als ein Fünftel!" }
+          },
+          {
+            type: "fill",
+            question: { en: "Air is made up of about 78 % ___.", de: "Die Luft besteht zu etwa 78 % aus ___." },
+            acceptedAnswers: { en: ["nitrogen"], de: ["stickstoff"] },
+            hint: { en: "It's NOT the gas we breathe! 🔵", de: "Es ist NICHT das Gas, das wir atmen! 🔵" },
+            explanation: { en: "78 % of air is nitrogen — the most common gas in the atmosphere!", de: "78 % der Luft ist Stickstoff — das häufigste Gas in der Atmosphäre!" }
+          },
+          {
+            type: "order",
+            question: { en: "Order these gases from MOST to LEAST abundant in air:", de: "Ordne diese Gase von MEISTEN zum WENIGSTEN in der Luft:" },
+            items: [
+              { en: "🔵 Nitrogen (~78 %)",   de: "🔵 Stickstoff (~78 %)" },
+              { en: "🔴 Oxygen (~21 %)",     de: "🔴 Sauerstoff (~21 %)" },
+              { en: "🟢 Other gases (~1 %)", de: "🟢 Andere Gase (~1 %)" }
+            ],
+            correctOrder: [0, 1, 2],
+            explanation: { en: "Nitrogen (78 %) → Oxygen (21 %) → Other gases (1 %).", de: "Stickstoff (78 %) → Sauerstoff (21 %) → Andere Gase (1 %)." }
+          },
+          {
+            type: "mc",
+            question: { en: "Which gas do we need to breathe?", de: "Welches Gas brauchen wir zum Atmen?" },
+            options: [
+              { en: "Nitrogen",        de: "Stickstoff" },
+              { en: "Carbon dioxide",  de: "Kohlenstoffdioxid" },
+              { en: "Oxygen",          de: "Sauerstoff" },
+              { en: "Helium",          de: "Helium" }
+            ],
+            correct: 2,
+            explanation: { en: "We breathe in oxygen and breathe out carbon dioxide!", de: "Wir atmen Sauerstoff ein und Kohlenstoffdioxid aus!" }
+          }
+        ]
+      }
+    ];
+
+
+    /* ═══════════════════════════════════════════════════════════
+       🌐  UI TEXT  –  All button labels, headings, messages
+       ═══════════════════════════════════════════════════════════ */
+
+    const UI = {
+      appTitle:        { en: "NaWi Lab",                   de: "NaWi Labor" },
+      subtitle:        { en: "5th Grade Science Study App", de: "Lern-App für NaWi Klasse 5" },
+      startQuiz:       { en: "Start Quiz! 🚀",             de: "Quiz starten! 🚀" },
+      studyFirst:      { en: "📖 Study Tips",               de: "📖 Lerntipps" },
+      next:            { en: "Next →",                      de: "Weiter →" },
+      checkAnswer:     { en: "Check Answer ✓",              de: "Antwort prüfen ✓" },
+      tryAgain:        { en: "Try Again! 🔄",               de: "Nochmal versuchen! 🔄" },
+      correct:         { en: "✅ Correct!",                 de: "✅ Richtig!" },
+      incorrect:       { en: "❌ Not quite!",               de: "❌ Nicht ganz!" },
+      home:            { en: "← Home",                      de: "← Startseite" },
+      question:        { en: "Question",                    de: "Frage" },
+      of:              { en: "of",                          de: "von" },
+      score:           { en: "Score",                       de: "Punkte" },
+      results:         { en: "Results",                     de: "Ergebnis" },
+      playAgain:       { en: "Play Again 🔄",               de: "Nochmal spielen 🔄" },
+      backToTopics:    { en: "← All Topics",                de: "← Alle Themen" },
+      yourAnswer:      { en: "Your answer…",                de: "Deine Antwort…" },
+      hint:            { en: "💡 Hint",                     de: "💡 Tipp" },
+      reset:           { en: "Reset",                       de: "Zurücksetzen" },
+      clickOrder:      { en: "Click items in the correct order:", de: "Klicke die Einträge in der richtigen Reihenfolge:" },
+      selected:        { en: "Your order:",                 de: "Deine Reihenfolge:" },
+      perfect:         { en: "🌟 Perfect Score! You're a Science Superstar!",   de: "🌟 Perfekte Punktzahl! Du bist ein Wissenschafts-Superstar!" },
+      great:           { en: "🎉 Great job! Almost perfect!",                    de: "🎉 Super gemacht! Fast perfekt!" },
+      good:            { en: "👍 Good effort! Keep studying!",                   de: "👍 Gute Arbeit! Übe weiter!" },
+      keepTrying:      { en: "💪 Keep trying! You'll get it!",                   de: "💪 Bleib dran! Du schaffst das!" },
+      completed:       { en: "Completed",                   de: "Abgeschlossen" },
+      notStarted:      { en: "Not started",                 de: "Noch nicht begonnen" },
+      langToggle:      { en: "🇩🇪 Deutsch",                de: "🇬🇧 English" },
+      readyToLearn:    { en: "Ready to learn? Pick a topic!", de: "Bereit zu lernen? Wähle ein Thema!" },
+    };
+
+
+    /* ═══════════════════════════════════════════════════════════
+       🛠  HELPERS
+       ═══════════════════════════════════════════════════════════ */
+
+    function t(obj, lang) { return obj[lang] || obj.en; }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getMotivation(pct, lang) {
+      if (pct === 100) return t(UI.perfect, lang);
+      if (pct >= 80)   return t(UI.great, lang);
+      if (pct >= 60)   return t(UI.good, lang);
+      return t(UI.keepTrying, lang);
+    }
+
+    function fireConfetti() {
+      const dur = 2500;
+      const end = Date.now() + dur;
+      const colors = ['#06b6d4', '#8b5cf6', '#f59e0b', '#10b981', '#f43f5e'];
+      (function frame() {
+        confetti({ particleCount: 4, angle: 60,  spread: 55, origin: { x: 0 },   colors });
+        confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1 },   colors });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+
+    /* ═══════════════════════════════════════════════════════════
+       🎨  COMPONENTS
+       ═══════════════════════════════════════════════════════════ */
+
+    // ──── APP SHELL ────
+    function App() {
+      const [lang, setLang] = useState("de");   // default to German for Myla
+      const [screen, setScreen] = useState("home"); // home | study | quiz | results
+      const [moduleIdx, setModuleIdx] = useState(0);
+      const [scores, setScores] = useState({});  // { moduleId: { correct, total } }
+
+      const currentModule = MODULES[moduleIdx];
+
+      function openModule(idx, dest) {
+        setModuleIdx(idx);
+        setScreen(dest);
+      }
+
+      function finishQuiz(correct, total) {
+        setScores(prev => ({ ...prev, [currentModule.id]: { correct, total } }));
+        setScreen("results");
+      }
+
+      return (
+        <div className="relative z-10 min-h-screen flex flex-col">
+          {/* Header */}
+          <header className="w-full px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+            <button onClick={() => setScreen("home")}
+                    className="flex items-center gap-2 group">
+              <span className="text-3xl md:text-4xl transition-transform group-hover:rotate-12">🔬</span>
+              <h1 className="text-xl md:text-2xl font-black bg-gradient-to-r from-sci-600 to-violet-600 bg-clip-text text-transparent">
+                {t(UI.appTitle, lang)}
+              </h1>
+            </button>
+            <button
+              id="lang-toggle"
+              onClick={() => setLang(l => l === "en" ? "de" : "en")}
+              className="glass px-4 py-2 rounded-full text-sm font-bold shadow-md hover:shadow-lg
+                         transition-all hover:scale-105 active:scale-95 no-select"
+            >
+              {t(UI.langToggle, lang)}
+            </button>
+          </header>
+
+          {/* Content */}
+          <main className="flex-1 px-4 pb-8 max-w-5xl w-full mx-auto">
+            {screen === "home" && (
+              <HomeScreen lang={lang} scores={scores}
+                          onOpenModule={openModule} />
+            )}
+            {screen === "study" && (
+              <StudyScreen lang={lang} mod={currentModule}
+                           onStartQuiz={() => setScreen("quiz")}
+                           onBack={() => setScreen("home")} />
+            )}
+            {screen === "quiz" && (
+              <QuizScreen lang={lang} mod={currentModule}
+                          onFinish={finishQuiz}
+                          onBack={() => setScreen("home")} />
+            )}
+            {screen === "results" && (
+              <ResultsScreen lang={lang} mod={currentModule}
+                             score={scores[currentModule.id]}
+                             onRetry={() => setScreen("quiz")}
+                             onBack={() => setScreen("home")} />
+            )}
+          </main>
+
+          {/* Footer */}
+          <footer className="text-center py-3 text-xs text-slate-400 font-semibold">
+            NaWi Lab · Klasse 5 · 2026
+          </footer>
+        </div>
+      );
+    }
+
+
+    // ──── HOME SCREEN ────
+    function HomeScreen({ lang, scores, onOpenModule }) {
+      return (
+        <div className="page-enter">
+          <p className="text-center text-lg md:text-xl font-semibold text-slate-600 mb-6 mt-2">
+            {t(UI.readyToLearn, lang)}
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            {MODULES.map((mod, idx) => {
+              const score = scores[mod.id];
+              const pct = score ? Math.round((score.correct / score.total) * 100) : null;
+
+              return (
+                <div key={mod.id}
+                     className="glass rounded-3xl p-5 shadow-lg hover:shadow-2xl
+                                transition-all duration-300 hover:-translate-y-1 cursor-pointer
+                                flex flex-col gap-3 group"
+                     style={{ animationDelay: `${idx * 70}ms` }}
+                     onClick={() => onOpenModule(idx, "study")}
+                     id={`topic-card-${mod.id}`}
+                >
+                  {/* gradient accent bar */}
+                  <div className={`h-2 rounded-full bg-gradient-to-r ${mod.color} w-full
+                                   group-hover:h-3 transition-all`} />
+
+                  <div className="flex items-start gap-3">
+                    <span className="text-4xl">{mod.emoji}</span>
+                    <div className="flex-1 min-w-0">
+                      <h2 className="text-lg font-extrabold leading-tight truncate">
+                        {t(mod.title, lang)}
+                      </h2>
+                      <p className="text-sm text-slate-500 font-medium">
+                        {t(mod.description, lang)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* status badge */}
+                  <div className="mt-auto pt-2">
+                    {pct !== null ? (
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div className={`h-full rounded-full transition-all duration-700
+                                          ${pct === 100 ? 'bg-gradient-to-r from-emerald-400 to-emerald-500' :
+                                            pct >= 60 ? 'bg-gradient-to-r from-amber-400 to-yellow-400' :
+                                            'bg-gradient-to-r from-rose-400 to-pink-400'}`}
+                               style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="text-sm font-bold text-slate-600 whitespace-nowrap">
+                          {pct === 100 ? '⭐' : ''} {pct}%
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
+                        {t(UI.notStarted, lang)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+
+    // ──── STUDY TIPS SCREEN ────
+    function StudyScreen({ lang, mod, onStartQuiz, onBack }) {
+      return (
+        <div className="page-enter max-w-2xl mx-auto">
+          <button onClick={onBack}
+                  className="text-sm font-bold text-slate-500 hover:text-sci-600 mb-4 transition-colors">
+            {t(UI.home, lang)}
+          </button>
+
+          <div className="glass rounded-3xl p-6 md:p-8 shadow-xl">
+            <div className="flex items-center gap-3 mb-5">
+              <span className="text-5xl">{mod.emoji}</span>
+              <div>
+                <h2 className="text-2xl font-black">{t(mod.title, lang)}</h2>
+                <p className="text-slate-500 font-semibold">{t(UI.studyFirst, lang)}</p>
+              </div>
+            </div>
+
+            <div className={`rounded-2xl p-5 border ${mod.colorLight} space-y-3`}>
+              {t(mod.studyTips, lang).map((tip, i) => (
+                <p key={i} className="text-[15px] md:text-base leading-relaxed"
+                   dangerouslySetInnerHTML={{ __html: tip.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') }} />
+              ))}
+            </div>
+
+            <button onClick={onStartQuiz}
+                    className={`mt-6 w-full py-4 rounded-2xl text-white text-lg font-extrabold
+                                bg-gradient-to-r ${mod.color} shadow-lg
+                                hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]
+                                transition-all duration-200 no-select`}>
+              {t(UI.startQuiz, lang)}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+
+    // ──── QUIZ SCREEN ────
+    function QuizScreen({ lang, mod, onFinish, onBack }) {
+      const [qIdx, setQIdx] = useState(0);
+      const [correctCount, setCorrectCount] = useState(0);
+      const [answered, setAnswered] = useState(false);
+      const [isCorrect, setIsCorrect] = useState(false);
+
+      const total = mod.questions.length;
+      const q = mod.questions[qIdx];
+
+      function handleAnswer(correct) {
+        setAnswered(true);
+        setIsCorrect(correct);
+        if (correct) setCorrectCount(c => c + 1);
+      }
+
+      function handleNext() {
+        if (qIdx + 1 >= total) {
+          const finalCorrect = correctCount;  // already incremented in handleAnswer
+          onFinish(finalCorrect, total);
+        } else {
+          setQIdx(i => i + 1);
+          setAnswered(false);
+          setIsCorrect(false);
+        }
+      }
+
+      return (
+        <div className="page-enter max-w-2xl mx-auto">
+          <button onClick={onBack}
+                  className="text-sm font-bold text-slate-500 hover:text-sci-600 mb-4 transition-colors">
+            {t(UI.home, lang)}
+          </button>
+
+          {/* Progress bar */}
+          <div className="flex items-center gap-3 mb-4">
+            <span className="text-sm font-bold text-slate-500">
+              {t(UI.question, lang)} {qIdx + 1} {t(UI.of, lang)} {total}
+            </span>
+            <div className="flex-1 h-3 bg-white/60 rounded-full overflow-hidden shadow-inner">
+              <div className={`h-full rounded-full bg-gradient-to-r ${mod.color} transition-all duration-500`}
+                   style={{ width: `${((qIdx + (answered ? 1 : 0)) / total) * 100}%` }} />
+            </div>
+            <span className="text-sm font-bold text-slate-500">
+              {correctCount}/{answered ? qIdx + 1 : qIdx}
+            </span>
+          </div>
+
+          <div className="glass rounded-3xl p-6 md:p-8 shadow-xl">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-3xl">{mod.emoji}</span>
+              <span className="text-sm font-bold text-slate-400">{t(mod.title, lang)}</span>
+            </div>
+
+            {q.type === "mc" && (
+              <MCQuestion key={`${mod.id}-${qIdx}`} q={q} lang={lang}
+                          answered={answered} onAnswer={handleAnswer} />
+            )}
+            {q.type === "fill" && (
+              <FillQuestion key={`${mod.id}-${qIdx}`} q={q} lang={lang}
+                            answered={answered} onAnswer={handleAnswer} />
+            )}
+            {q.type === "order" && (
+              <OrderQuestion key={`${mod.id}-${qIdx}`} q={q} lang={lang}
+                             answered={answered} onAnswer={handleAnswer} />
+            )}
+
+            {/* Feedback + Next */}
+            {answered && (
+              <div className="animate-fade-in-up mt-5 space-y-3">
+                <div className={`rounded-2xl p-4 text-sm font-semibold
+                                 ${isCorrect ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                             : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
+                  <p className="text-base font-bold mb-1">
+                    {isCorrect ? t(UI.correct, lang) : t(UI.incorrect, lang)}
+                  </p>
+                  <p>{t(q.explanation, lang)}</p>
+                </div>
+                <button onClick={handleNext}
+                        className={`w-full py-3.5 rounded-2xl text-white font-extrabold text-base
+                                    bg-gradient-to-r ${mod.color} shadow-lg
+                                    hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]
+                                    transition-all no-select`}>
+                  {qIdx + 1 >= total ? (lang === 'de' ? 'Ergebnis ansehen 🏆' : 'See Results 🏆') : t(UI.next, lang)}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+
+    // ──── MULTIPLE CHOICE ────
+    function MCQuestion({ q, lang, answered, onAnswer }) {
+      const [selected, setSelected] = useState(null);
+
+      function handleClick(idx) {
+        if (answered) return;
+        setSelected(idx);
+        onAnswer(idx === q.correct);
+      }
+
+      return (
+        <div>
+          <h3 className="text-lg md:text-xl font-bold mt-3 mb-5">{t(q.question, lang)}</h3>
+          <div className="grid gap-3">
+            {q.options.map((opt, idx) => {
+              let cls = "border-2 border-slate-200 bg-white hover:border-sci-400 hover:bg-sci-50";
+              if (answered && idx === q.correct) cls = "border-2 border-emerald-400 bg-emerald-50 animate-pulse-glow";
+              else if (answered && idx === selected && idx !== q.correct) cls = "border-2 border-rose-400 bg-rose-50 animate-shake";
+              else if (answered) cls = "border-2 border-slate-100 bg-slate-50 opacity-50";
+
+              return (
+                <button key={idx} onClick={() => handleClick(idx)}
+                        disabled={answered}
+                        className={`w-full text-left px-5 py-4 rounded-2xl font-semibold text-[15px] md:text-base
+                                    transition-all duration-200 no-select ${cls}
+                                    ${!answered ? 'hover:scale-[1.01] active:scale-[0.99] cursor-pointer' : ''}`}>
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full
+                                   bg-slate-100 text-slate-500 font-bold text-sm mr-3">
+                    {String.fromCharCode(65 + idx)}
+                  </span>
+                  {t(opt, lang)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+
+    // ──── FILL IN THE BLANK ────
+    function FillQuestion({ q, lang, answered, onAnswer }) {
+      const [value, setValue] = useState("");
+      const [showHint, setShowHint] = useState(false);
+      const inputRef = useRef(null);
+
+      useEffect(() => { inputRef.current?.focus(); }, []);
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (answered || !value.trim()) return;
+        const norm = value.trim().toLowerCase();
+        const correct = t(q.acceptedAnswers, lang).some(a => a.toLowerCase() === norm);
+        onAnswer(correct);
+      }
+
+      const borderColor = answered
+        ? (t(q.acceptedAnswers, lang).some(a => a.toLowerCase() === value.trim().toLowerCase())
+            ? 'border-emerald-400 ring-2 ring-emerald-200' : 'border-rose-400 ring-2 ring-rose-200')
+        : 'border-slate-300 focus-within:border-sci-400 focus-within:ring-2 focus-within:ring-sci-200';
+
+      return (
+        <div>
+          <h3 className="text-lg md:text-xl font-bold mt-3 mb-5">{t(q.question, lang)}</h3>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className={`flex items-center gap-2 border-2 rounded-2xl px-4 py-3 bg-white transition-all ${borderColor}`}>
+              <input ref={inputRef}
+                     type="text"
+                     value={value}
+                     onChange={e => setValue(e.target.value)}
+                     disabled={answered}
+                     placeholder={t(UI.yourAnswer, lang)}
+                     className="flex-1 outline-none text-base font-semibold bg-transparent placeholder:text-slate-300" />
+              {!answered && (
+                <button type="submit"
+                        disabled={!value.trim()}
+                        className={`px-5 py-2 rounded-xl text-white font-bold text-sm transition-all no-select
+                                    ${value.trim() ? 'bg-sci-500 hover:bg-sci-600 active:scale-95' : 'bg-slate-300 cursor-not-allowed'}`}>
+                  {t(UI.checkAnswer, lang)}
+                </button>
+              )}
+            </div>
+          </form>
+
+          {/* Hint */}
+          {!answered && q.hint && (
+            <button onClick={() => setShowHint(h => !h)}
+                    className="mt-3 text-sm font-bold text-amber-500 hover:text-amber-600 transition-colors no-select">
+              {t(UI.hint, lang)}
+            </button>
+          )}
+          {showHint && !answered && (
+            <p className="mt-1 text-sm text-amber-600 font-medium bg-amber-50 rounded-xl px-4 py-2 border border-amber-200 animate-fade-in-up">
+              {t(q.hint, lang)}
+            </p>
+          )}
+
+          {/* Show accepted answer if wrong */}
+          {answered && !t(q.acceptedAnswers, lang).some(a => a.toLowerCase() === value.trim().toLowerCase()) && (
+            <p className="mt-2 text-sm font-semibold text-slate-500">
+              {lang === 'de' ? 'Richtige Antwort: ' : 'Correct answer: '}
+              <span className="text-emerald-600">{t(q.acceptedAnswers, lang)[0]}</span>
+            </p>
+          )}
+        </div>
+      );
+    }
+
+
+    // ──── ORDERING / DRAG-AND-DROP ────
+    function OrderQuestion({ q, lang, answered, onAnswer }) {
+      const [pool, setPool] = useState(() => {
+        // Shuffle indices; ensure it's not already in order
+        let indices = q.items.map((_, i) => i);
+        let shuffled;
+        do { shuffled = shuffleArray(indices); }
+        while (shuffled.every((v, i) => v === q.correctOrder[i]) && q.items.length > 1);
+        return shuffled;
+      });
+      const [selected, setSelected] = useState([]);
+
+      function handleSelect(idx) {
+        if (answered) return;
+        if (selected.includes(idx)) {
+          setSelected(s => s.filter(i => i !== idx));
+        } else {
+          setSelected(s => [...s, idx]);
+        }
+      }
+
+      function handleReset() {
+        setSelected([]);
+      }
+
+      function handleCheck() {
+        if (selected.length !== q.items.length) return;
+        const correct = selected.every((v, i) => v === q.correctOrder[i]);
+        onAnswer(correct);
+      }
+
+      const allSelected = selected.length === q.items.length;
+
+      return (
+        <div>
+          <h3 className="text-lg md:text-xl font-bold mt-3 mb-2">{t(q.question, lang)}</h3>
+          <p className="text-sm text-slate-400 font-semibold mb-4">{t(UI.clickOrder, lang)}</p>
+
+          {/* Selected sequence */}
+          {selected.length > 0 && (
+            <div className="mb-4">
+              <p className="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wide">{t(UI.selected, lang)}</p>
+              <div className="flex flex-wrap gap-2">
+                {selected.map((itemIdx, pos) => (
+                  <span key={pos}
+                        onClick={() => !answered && handleSelect(itemIdx)}
+                        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm
+                                    cursor-pointer transition-all no-select
+                                    ${answered
+                                      ? (itemIdx === q.correctOrder[pos]
+                                          ? 'bg-emerald-100 text-emerald-700 border-2 border-emerald-300'
+                                          : 'bg-rose-100 text-rose-700 border-2 border-rose-300')
+                                      : 'bg-sci-100 text-sci-700 border-2 border-sci-300 hover:bg-sci-200'}`}>
+                    <span className="w-6 h-6 rounded-full bg-white/80 flex items-center justify-center text-xs font-black">
+                      {pos + 1}
+                    </span>
+                    {t(q.items[itemIdx], lang)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Pool of items */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            {pool.map((itemIdx) => {
+              const isSelected = selected.includes(itemIdx);
+              return (
+                <button key={itemIdx}
+                        onClick={() => handleSelect(itemIdx)}
+                        disabled={answered}
+                        className={`px-4 py-3 rounded-xl font-bold text-sm transition-all no-select
+                                    ${isSelected
+                                      ? 'bg-slate-100 text-slate-300 border-2 border-dashed border-slate-200 scale-95'
+                                      : 'bg-white border-2 border-slate-200 hover:border-sci-400 hover:bg-sci-50 cursor-pointer hover:scale-[1.03] active:scale-[0.97]'}`}>
+                  {t(q.items[itemIdx], lang)}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Action buttons */}
+          {!answered && (
+            <div className="flex gap-3">
+              <button onClick={handleReset}
+                      disabled={selected.length === 0}
+                      className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all no-select
+                                  ${selected.length > 0 ? 'bg-slate-200 text-slate-600 hover:bg-slate-300 active:scale-95' : 'bg-slate-100 text-slate-300 cursor-not-allowed'}`}>
+                {t(UI.reset, lang)}
+              </button>
+              <button onClick={handleCheck}
+                      disabled={!allSelected}
+                      className={`flex-1 py-2.5 rounded-xl text-white font-bold text-sm transition-all no-select
+                                  ${allSelected ? 'bg-sci-500 hover:bg-sci-600 active:scale-95 shadow-md' : 'bg-slate-300 cursor-not-allowed'}`}>
+                {t(UI.checkAnswer, lang)}
+              </button>
+            </div>
+          )}
+
+          {/* Show correct order if wrong */}
+          {answered && !selected.every((v, i) => v === q.correctOrder[i]) && (
+            <div className="mt-3">
+              <p className="text-xs font-bold text-slate-400 mb-1">
+                {lang === 'de' ? 'Richtige Reihenfolge:' : 'Correct order:'}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {q.correctOrder.map((itemIdx, pos) => (
+                  <span key={pos} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50
+                                             text-emerald-700 border border-emerald-200 text-sm font-bold">
+                    {pos + 1}. {t(q.items[itemIdx], lang)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+
+    // ──── RESULTS SCREEN ────
+    function ResultsScreen({ lang, mod, score, onRetry, onBack }) {
+      const pct = Math.round((score.correct / score.total) * 100);
+      const firedRef = useRef(false);
+
+      useEffect(() => {
+        if (pct === 100 && !firedRef.current) {
+          firedRef.current = true;
+          fireConfetti();
+        }
+      }, [pct]);
+
+      const emoji = pct === 100 ? '🏆' : pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '💪';
+      const ringColor = pct === 100 ? 'text-emerald-500' : pct >= 60 ? 'text-amber-500' : 'text-rose-500';
+      const bgRing = pct === 100 ? 'from-emerald-400 to-emerald-500'
+                   : pct >= 60 ? 'from-amber-400 to-yellow-400'
+                   : 'from-rose-400 to-pink-400';
+
+      return (
+        <div className="page-enter max-w-md mx-auto text-center">
+          <div className="glass rounded-3xl p-8 shadow-xl">
+            <span className="text-6xl block mb-2 animate-bounce-in">{emoji}</span>
+            <h2 className="text-2xl font-black mb-1">{t(UI.results, lang)}</h2>
+            <p className="text-slate-500 font-semibold mb-6">{t(mod.title, lang)}</p>
+
+            {/* Score ring */}
+            <div className="relative w-40 h-40 mx-auto mb-6">
+              <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" strokeWidth="10" />
+                <circle cx="60" cy="60" r="52" fill="none"
+                        stroke="url(#scoreGrad)" strokeWidth="10" strokeLinecap="round"
+                        strokeDasharray={`${2 * Math.PI * 52}`}
+                        strokeDashoffset={`${2 * Math.PI * 52 * (1 - pct / 100)}`}
+                        className="transition-all duration-1000" />
+                <defs>
+                  <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor={pct === 100 ? '#34d399' : pct >= 60 ? '#fbbf24' : '#fb7185'} />
+                    <stop offset="100%" stopColor={pct === 100 ? '#10b981' : pct >= 60 ? '#f59e0b' : '#f43f5e'} />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className={`text-4xl font-black ${ringColor}`}>{pct}%</span>
+                <span className="text-xs font-bold text-slate-400">{score.correct}/{score.total}</span>
+              </div>
+            </div>
+
+            <p className="text-lg font-bold text-slate-700 mb-6">{getMotivation(pct, lang)}</p>
+
+            <div className="flex flex-col gap-3">
+              <button onClick={onRetry}
+                      className={`w-full py-3.5 rounded-2xl text-white font-extrabold
+                                  bg-gradient-to-r ${mod.color} shadow-lg
+                                  hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]
+                                  transition-all no-select`}>
+                {t(UI.playAgain, lang)}
+              </button>
+              <button onClick={onBack}
+                      className="w-full py-3.5 rounded-2xl font-extrabold text-slate-600
+                                 bg-white border-2 border-slate-200 shadow
+                                 hover:bg-slate-50 hover:scale-[1.02] active:scale-[0.98]
+                                 transition-all no-select">
+                {t(UI.backToTopics, lang)}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+
+    /* ═══════════════════════════════════════════════════════════
+       🚀  RENDER
+       ═══════════════════════════════════════════════════════════ */
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
